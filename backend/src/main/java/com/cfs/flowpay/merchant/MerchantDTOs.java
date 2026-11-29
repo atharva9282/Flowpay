@@ -20,7 +20,7 @@ public class MerchantDTOs {
 
     public record Registered(
             Merchant merchant,
-            String apiKeyHash,
+            String apiKey,
             String webhookSecret
     ){};
 }

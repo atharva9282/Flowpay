@@ -81,11 +81,22 @@ function Auth({ onAuth, flash }) {
     try {
       if (mode === "signup") {
         const result = await api.register({ name, email });
-        setRegistration(result);
-        flash(
-          "Account created. Review the credential issue below before trying to sign in.",
-          "success",
-        );
+
+        const apiKey = result.apiKey;
+
+        if (!apiKey) {
+          throw new Error(
+            "Registration succeeded, but the API key was missing from the response.",
+          );
+        }
+
+        // Verify the newly generated key using the existing endpoint.
+        const merchant = await api.me(apiKey);
+
+        // This stores the key in sessionStorage and opens the dashboard.
+        onAuth(apiKey, merchant);
+
+        return;
       } else {
         const merchant = await api.me(key.trim());
         onAuth(key.trim(), merchant);
@@ -179,27 +190,7 @@ function Auth({ onAuth, flash }) {
                 : "Create merchant account"}{" "}
             <span>→</span>
           </button>
-          {registration && (
-            <div className="notice warning">
-              <b>Backend credential issue</b>
-              <p>
-                The register endpoint returns <code>apiKeyHash</code> (a hash)
-                instead of the raw API key required by sign in. The returned
-                value cannot authenticate. Ask the backend to return the
-                generated API key once, or create a valid key through a secure
-                admin path.
-              </p>
-              <details>
-                <summary>
-                  Registration response (sensitive values hidden)
-                </summary>
-                <code>
-                  Merchant {registration.merchant?.id} ·{" "}
-                  {registration.merchant?.email}
-                </code>
-              </details>
-            </div>
-          )}
+
           <div className="auth-secure">
             <span>⌑</span> Your API key is stored only in this browser session.
           </div>
