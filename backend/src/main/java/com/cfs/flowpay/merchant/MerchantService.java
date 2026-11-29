@@ -49,7 +49,7 @@ public class MerchantService {
         m.apiKeyHash = hash(key);
         m.webhookSecret = Ids.next("whsec");
         repository.save(m);
-        return new MerchantDTOs.Registered(m, m.apiKeyHash, m.webhookSecret);
+        return new MerchantDTOs.Registered(m, key, m.webhookSecret);
     }
 
     public Merchant authenticate(String key)

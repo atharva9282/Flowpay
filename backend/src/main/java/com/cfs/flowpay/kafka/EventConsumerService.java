@@ -33,7 +33,7 @@ public class EventConsumerService {
         w.id = Ids.next("wh");
         w.eventId = e.id;
         w.merchantId = m.id;
-        w.url = m.webhookSecret;
+        w.url = m.webhookUrl;
         if(w.url == null || w.url.isBlank())
         {
             w.status = "SKIPPED";
